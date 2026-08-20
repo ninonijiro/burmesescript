@@ -1,0 +1,1415 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ビルマ語・単音節ランダム練習</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans JP",
+        "Noto Sans Myanmar", "Myanmar Text", "Pyidaungsu", sans-serif;
+      --panel: color-mix(in srgb, Canvas 94%, CanvasText 6%);
+      --line: color-mix(in srgb, CanvasText 18%, transparent);
+      --muted: color-mix(in srgb, CanvasText 62%, transparent);
+      --accent: #4967d6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    main {
+      width: min(920px, 94vw);
+      margin: 0 auto;
+      padding: 28px 0 56px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.25rem, 3vw, 1.8rem);
+    }
+
+    .lead {
+      margin: 0 0 22px;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: .94rem;
+    }
+
+    .card {
+      min-height: 330px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--panel);
+      padding: 30px 20px;
+      box-shadow: 0 14px 40px color-mix(in srgb, CanvasText 8%, transparent);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .syllable {
+      font-family: "Noto Sans Myanmar", "Myanmar Text", "Pyidaungsu", sans-serif;
+      font-size: clamp(6.5rem, 22vw, 12rem);
+      line-height: 1.2;
+      min-height: 1.25em;
+    }
+
+    .answer {
+      margin-top: 8px;
+      min-height: 5.8em;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity .14s ease, transform .14s ease;
+      pointer-events: none;
+    }
+
+    .answer.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reading {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: .03em;
+    }
+
+    .breakdown {
+      margin-top: 8px;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: .9rem;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 130px;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button, select, input {
+      font: inherit;
+    }
+
+    button, select {
+      min-height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 650;
+      padding: 0 15px;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: white;
+      border-color: transparent;
+    }
+
+    button:active { transform: translateY(1px); }
+
+    .settings {
+      margin-top: 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .settings h2 {
+      margin: 0 0 14px;
+      font-size: 1rem;
+    }
+
+    .setting-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field > span {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .field select { width: 100%; padding: 0 12px; }
+
+    .checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-top: 16px;
+    }
+
+    .checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: .92rem;
+    }
+
+    .checks input {
+      width: 18px;
+      height: 18px;
+    }
+
+    details {
+      margin-top: 18px;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 650;
+    }
+
+    .notes {
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: .88rem;
+    }
+
+    .status {
+      margin-top: 12px;
+      text-align: center;
+      color: var(--muted);
+      font-size: .84rem;
+      min-height: 1.4em;
+    }
+
+    .selector-panel {
+      margin-top: 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .selector-panel h2,
+    .selector-panel h3 {
+      margin: 0;
+    }
+
+    .selector-panel h2 { font-size: 1rem; }
+
+    .selector-panel h3 {
+      margin-top: 20px;
+      margin-bottom: 8px;
+      font-size: .92rem;
+    }
+
+    .selector-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .selector-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .selector-actions button {
+      min-height: 36px;
+      padding: 0 12px;
+      font-size: .84rem;
+    }
+
+    .selection-summary {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    .study-table {
+      width: 100%;
+      min-width: 620px;
+      border-collapse: collapse;
+      table-layout: fixed;
+      background: Canvas;
+    }
+
+    .study-table th,
+    .study-table td {
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 0;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .study-table tr:last-child > * { border-bottom: 0; }
+    .study-table tr > *:last-child { border-right: 0; }
+
+    .study-table thead th {
+      padding: 8px 6px;
+      background: color-mix(in srgb, CanvasText 8%, Canvas);
+      font-size: .78rem;
+      font-weight: 650;
+    }
+
+    .study-table .row-head {
+      width: 112px;
+      padding: 8px;
+      background: color-mix(in srgb, CanvasText 6%, Canvas);
+      font-size: .78rem;
+      font-weight: 650;
+    }
+
+    .table-choice {
+      position: relative;
+      display: block;
+      min-height: 68px;
+      cursor: pointer;
+    }
+
+    .table-choice input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .table-choice .cell-body {
+      display: grid;
+      place-items: center;
+      min-height: 68px;
+      padding: 7px 5px;
+      transition: background .12s ease, opacity .12s ease;
+    }
+
+    .table-choice input:checked + .cell-body {
+      background: color-mix(in srgb, var(--accent) 14%, Canvas);
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
+
+    .table-choice input:focus-visible + .cell-body {
+      outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+      outline-offset: -3px;
+    }
+
+    .table-choice input:disabled + .cell-body {
+      cursor: not-allowed;
+      opacity: .34;
+      box-shadow: none;
+    }
+
+    td.pali-cell {
+      background: color-mix(in srgb, CanvasText 10%, Canvas);
+    }
+
+    .myanmar {
+      display: block;
+      font-family: "Noto Sans Myanmar", "Myanmar Text", "Pyidaungsu", sans-serif;
+      font-size: 1.65rem;
+      line-height: 1.15;
+    }
+
+    .latin {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: .72rem;
+      line-height: 1.25;
+    }
+
+    .medial-table .row-head {
+      width: 96px;
+      font-family: "Noto Sans Myanmar", "Myanmar Text", "Pyidaungsu", sans-serif;
+      font-size: 1.3rem;
+    }
+
+    .medial-cells,
+    .checked-cells {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 1px;
+      background: var(--line);
+    }
+
+    .medial-cells .table-choice,
+    .checked-cells .table-choice {
+      background: Canvas;
+    }
+
+    .medial-cells .cell-body,
+    .checked-cells .cell-body {
+      min-height: 62px;
+    }
+
+    .rime-table .row-head {
+      width: 118px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: .82rem;
+    }
+
+    .rime-table .myanmar { font-size: 1.5rem; }
+
+    .selector-note {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: .82rem;
+      line-height: 1.6;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .legend-swatch {
+      display: inline-block;
+      width: 1.1em;
+      height: 1.1em;
+      margin-right: 5px;
+      border: 1px solid var(--line);
+      vertical-align: -2px;
+    }
+
+    .legend-swatch.pali {
+      background: color-mix(in srgb, CanvasText 10%, Canvas);
+    }
+
+
+    .error {
+      color: #b64a4a;
+      font-weight: 650;
+    }
+
+    @media (max-width: 700px) {
+      main { padding-top: 18px; }
+      .card { min-height: 300px; }
+      .actions { grid-template-columns: 1fr 1fr; }
+      .actions button:last-child { grid-column: 1 / -1; }
+      .setting-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>ビルマ語・単音節ランダム練習</h1>
+  <p class="lead">
+    現代ビルマ語の単音節を、頭子音部と韻テンプレートから生成します。
+    ည်、kinzi、パーリ語系の重ね文字、複音節処理は出題対象外です。
+    頭子音の範囲は、通常使用する字を基本とし、パーリ語由来字だけを個別に追加できます。
+  </p>
+
+  <section class="card" id="card" aria-label="カードを押すと読みを表示">
+    <div>
+      <div class="syllable" id="syllable">က</div>
+      <div class="answer" id="answer">
+        <div class="reading" id="reading">kâ</div>
+        <div class="breakdown" id="rimeStandalone"></div>
+        <div class="breakdown" id="breakdown"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button id="reveal">答えを表示</button>
+    <button class="primary" id="next">次の音節</button>
+    <button id="copy">コピー</button>
+  </div>
+
+  <section class="settings">
+    <h2>出題設定</h2>
+    <p class="selection-summary">
+      ここで選んだ範囲と、下の声母表・韻母表でチェックした項目の共通部分から出題します。
+    </p>
+
+    <div class="setting-grid">
+      <label class="field">
+        <span>韻の種類</span>
+        <select id="rimeClass">
+          <option value="all">すべて</option>
+          <option value="open">開音節</option>
+          <option value="nasal">末子音 N</option>
+          <option value="checked">末子音 ʔ</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>声調</span>
+        <select id="tone">
+          <option value="all">すべて</option>
+          <option value="falling">下降調</option>
+          <option value="low">低平調</option>
+          <option value="high">高平調</option>
+          <option value="checked">促音節</option>
+        </select>
+      </label>
+
+    </div>
+
+    <div class="checks">
+      <label><input type="checkbox" id="useMedials" checked> 子音補助記号を含める</label>
+      <label><input type="checkbox" id="includePali"> パーリ語由来で主に使われる字を含める</label>
+      <label><input type="checkbox" id="showCodepoints"> Unicode符号位置を表示</label>
+      <label><input type="checkbox" id="avoidRepeat" checked> 直前と同じ出題を避ける</label>
+    </div>
+
+    <details>
+      <summary>生成仕様</summary>
+      <div class="notes">
+        <p>
+          基本構造は「基本字母＋許可済みの子音補助記号＋韻テンプレート」です。
+          基本字母は通常使用する字を常に対象とし、パーリ語由来で主に使われる字だけを設定から追加できます。
+          U+1039 VIRAMAを使う重ね文字は生成しません。末子音にはU+103A ASATを含む登録済みテンプレートを使います。
+        </p>
+        <p>
+          開音節は7母音×3声調、鼻音末尾は表記違いを含む33形式、促音末尾は12形式です。
+          ါ／ာは頭子音の形に応じて切り替えます。ဝ＋aNおよびဝ＋aʔの読みはu系へ上書きします。
+        </p>
+        <p>
+          読みは教材式の簡易ローマ字です。答えには、韻をအに付けた単独表記も必ず表示します。
+          実在語の有無、語中での有声化、複音節に伴う変化は判定しません。
+        </p>
+      </div>
+    </details>
+  </section>
+
+  <section class="selector-panel">
+    <div class="selector-head">
+      <h2>声母表</h2>
+      <div class="selector-actions">
+        <button type="button" id="selectAllOnsets">利用可能な声母を全選択</button>
+        <button type="button" id="clearOnsets">すべて解除</button>
+      </div>
+    </div>
+    <p class="selection-summary" id="onsetSelectionSummary"></p>
+
+    <h3>基本字母</h3>
+    <div class="table-scroll">
+      <table class="study-table" aria-label="基本字母の選択表">
+        <thead>
+          <tr>
+            <th rowspan="2">調音位置</th>
+            <th colspan="2">無声音</th>
+            <th rowspan="2" colspan="2">有声音</th>
+            <th rowspan="2">鼻音</th>
+          </tr>
+          <tr>
+            <th>無気音</th>
+            <th>有気音</th>
+          </tr>
+        </thead>
+        <tbody id="basicOnsetTable"></tbody>
+      </table>
+    </div>
+
+    <h3>子音補助記号つき声母</h3>
+    <div class="table-scroll">
+      <table class="study-table medial-table" aria-label="子音補助記号つき声母の選択表">
+        <thead>
+          <tr>
+            <th>補助記号</th>
+            <th>声母</th>
+          </tr>
+        </thead>
+        <tbody id="medialOnsetTable"></tbody>
+      </table>
+    </div>
+
+    <div class="legend">
+      <span><span class="legend-swatch pali"></span>パーリ語由来で主に使われる字</span>
+      <span>薄いセルは上の出題設定で一時的に利用不可</span>
+    </div>
+    <p class="selector-note">
+      チェック状態が実際の出題対象です。上の「パーリ語由来字」「子音補助記号」の設定を切り替えても、選択状態は保持されます。
+    </p>
+  </section>
+
+  <section class="selector-panel">
+    <div class="selector-head">
+      <h2>韻母表</h2>
+      <div class="selector-actions">
+        <button type="button" id="selectAllRimes">現在の設定範囲を全選択</button>
+        <button type="button" id="clearRimes">すべて解除</button>
+      </div>
+    </div>
+    <p class="selection-summary" id="rimeSelectionSummary"></p>
+
+    <h3>開音節</h3>
+    <div class="table-scroll">
+      <table class="study-table rime-table" aria-label="開音節の韻母表">
+        <thead>
+          <tr>
+            <th>母音</th>
+            <th>下降調</th>
+            <th>低平調</th>
+            <th>高平調</th>
+          </tr>
+        </thead>
+        <tbody id="openRimeTable"></tbody>
+      </table>
+    </div>
+
+    <h3>末子音 N</h3>
+    <div class="table-scroll">
+      <table class="study-table rime-table" aria-label="末子音Nの韻母表">
+        <thead>
+          <tr>
+            <th>韻</th>
+            <th>下降調</th>
+            <th>低平調</th>
+            <th>高平調</th>
+          </tr>
+        </thead>
+        <tbody id="nasalRimeTable"></tbody>
+      </table>
+    </div>
+
+    <h3>末子音 ʔ（促音節）</h3>
+    <div class="table-scroll">
+      <table class="study-table rime-table" aria-label="末子音声門閉鎖音の韻母表">
+        <thead>
+          <tr>
+            <th>韻</th>
+            <th>表記</th>
+          </tr>
+        </thead>
+        <tbody id="checkedRimeTable"></tbody>
+      </table>
+    </div>
+
+    <p class="selector-note">
+      上の「韻の種類」「声調」は、この表で選択済みの韻母をさらに絞り込みます。範囲外のセルは薄く表示されますが、チェック状態は保持されます。
+    </p>
+  </section>
+
+  <div class="status" id="status"></div>
+</main>
+
+<script>
+"use strict";
+
+const BASES = [
+  {s:"က", r:"k",  common:true,  pali:false},
+  {s:"ခ", r:"kh", common:true,  pali:false},
+  {s:"ဂ", r:"g",  common:true,  pali:false},
+  {s:"ဃ", r:"gh", common:false, pali:true},
+  {s:"င", r:"ng", common:true,  pali:false},
+
+  {s:"စ", r:"s",  common:true,  pali:false},
+  {s:"ဆ", r:"hs", common:true,  pali:false},
+  {s:"ဇ", r:"z",  common:true,  pali:false},
+  {s:"ဈ", r:"jh", common:false, pali:true},
+  {s:"ည", r:"ny", common:true,  pali:false},
+
+  {s:"ဋ", r:"t",  common:false, pali:true},
+  {s:"ဌ", r:"th", common:false, pali:true},
+  {s:"ဍ", r:"d",  common:false, pali:true},
+  {s:"ဎ", r:"dh", common:false, pali:true},
+  {s:"ဏ", r:"n",  common:false, pali:true},
+
+  {s:"တ", r:"t",  common:true,  pali:false},
+  {s:"ထ", r:"th", common:true,  pali:false},
+  {s:"ဒ", r:"d",  common:true,  pali:false},
+  {s:"ဓ", r:"dh", common:false, pali:true},
+  {s:"န", r:"n",  common:true,  pali:false},
+
+  {s:"ပ", r:"p",  common:true,  pali:false},
+  {s:"ဖ", r:"ph", common:true,  pali:false},
+  {s:"ဗ", r:"b",  common:true,  pali:false},
+  {s:"ဘ", r:"bh", common:false, pali:true},
+  {s:"မ", r:"m",  common:true,  pali:false},
+
+  {s:"ယ", r:"y",  common:true,  pali:false},
+  {s:"ရ", r:"y",  common:true,  pali:false},
+  {s:"လ", r:"l",  common:true,  pali:false},
+  {s:"ဝ", r:"w",  common:true,  pali:false},
+  {s:"သ", r:"th", common:true,  pali:false},
+  {s:"ဟ", r:"h",  common:true,  pali:false},
+  {s:"ဠ", r:"l",  common:false, pali:true},
+  {s:"အ", r:"",   common:true,  pali:false}
+];
+
+const MEDIAL_ONSETS = [
+  ["က","ျ","c"], ["ခ","ျ","ch"], ["ဂ","ျ","j"], ["ပ","ျ","py"],
+  ["ဖ","ျ","phy"], ["ဗ","ျ","by"], ["မ","ျ","my"], ["လ","ျ","ly"],
+
+  ["က","ြ","c"], ["ခ","ြ","ch"], ["ဂ","ြ","j"], ["င","ြ","ny"],
+  ["ပ","ြ","py"], ["ဖ","ြ","phy"], ["ဗ","ြ","by"], ["မ","ြ","my"],
+
+  ["က","ွ","kw"], ["ခ","ွ","khw"], ["ဂ","ွ","gw"], ["င","ွ","ngw"],
+  ["စ","ွ","sw"], ["ဆ","ွ","shw"], ["ဇ","ွ","zw"], ["ည","ွ","nyw"],
+  ["တ","ွ","tw"], ["ထ","ွ","thw"], ["ဒ","ွ","dw"], ["ဓ","ွ","dhw"],
+  ["န","ွ","nw"], ["ပ","ွ","pw"], ["ဖ","ွ","phw"], ["ဗ","ွ","bw"],
+  ["ဘ","ွ","bw"], ["မ","ွ","mw"], ["ယ","ွ","yw"], ["ရ","ွ","yw"],
+  ["လ","ွ","lw"], ["သ","ွ","thw"],
+
+  ["င","ှ","hng"], ["ည","ှ","hny"], ["န","ှ","hn"], ["မ","ှ","hm"],
+  ["လ","ှ","hl"], ["ဝ","ှ","hw"], ["ယ","ှ","sh"], ["ရ","ှ","sh"],
+
+  ["က","ျွ","cw"], ["ခ","ျွ","chw"], ["ဂ","ျွ","jw"],
+  ["က","ြွ","cw"], ["ခ","ြွ","chw"], ["ပ","ြွ","pyw"], ["မ","ြွ","myw"],
+  ["မ","ျှ","hmy"], ["လ","ျှ","hly"], ["သ","ျှ","sh"],
+  ["မ","ြှ","hmy"],
+  ["ည","ွှ","hnyw"], ["န","ွှ","hnw"], ["မ","ွှ","hmw"],
+  ["ရ","ွှ","shw"], ["လ","ွှ","hlw"],
+  ["မ","ြွှ","hmyw"]
+];
+
+const MEDIAL_ORDER = new Map([["ျ",1],["ြ",2],["ွ",3],["ှ",4]]);
+const ALLOWED_MEDIAL_SEQUENCES = new Set([
+  "", "ျ", "ြ", "ွ", "ှ", "ျွ", "ြွ", "ျှ", "ြှ", "ွှ", "ြွှ"
+]);
+
+const TALL_AA_BASES = new Set(["ခ","ဂ","င","ဒ","ပ","ဝ"]);
+
+function onset(base, medial, reading) {
+  return {
+    id: `${base}-${medial || "none"}`,
+    base,
+    medial,
+    script: base + medial,
+    reading
+  };
+}
+
+const ONSETS = [
+  ...BASES.map(x => onset(x.s, "", x.r)),
+  ...MEDIAL_ONSETS.map(([base, medial, reading]) => onset(base, medial, reading))
+];
+
+function aaFor(base, combinedMedials) {
+  return combinedMedials === "" && TALL_AA_BASES.has(base) ? "ါ" : "ာ";
+}
+
+function combineMedials(onsetMedial, rimeMedial = "") {
+  if (!rimeMedial) return onsetMedial;
+
+  const chars = [...onsetMedial];
+  if (chars.includes(rimeMedial)) return null;
+  chars.push(rimeMedial);
+
+  if (chars.includes("ျ") && chars.includes("ြ")) return null;
+
+  chars.sort((a, b) => MEDIAL_ORDER.get(a) - MEDIAL_ORDER.get(b));
+  const result = chars.join("");
+
+  return ALLOWED_MEDIAL_SEQUENCES.has(result) ? result : null;
+}
+
+function rime(data) {
+  return {
+    preMedial: "",
+    variant: "",
+    ...data
+  };
+}
+
+const RIMES = [
+  // 開音節
+  rime({id:"open-a-falling", cls:"open", vowel:"a", tone:"falling", label:"a・下降調", reading:"â", render:() => ""}),
+  rime({id:"open-a-low", cls:"open", vowel:"a", tone:"low", label:"a・低平調", reading:"à", render:() => "့"}),
+  rime({id:"open-a-high", cls:"open", vowel:"a", tone:"high", label:"a・高平調", reading:"á", render:(o,m) => aaFor(o.base,m) + "း"}),
+
+  rime({id:"open-i-falling", cls:"open", vowel:"i", tone:"falling", label:"i・下降調", reading:"î", render:() => "ိ"}),
+  rime({id:"open-i-low", cls:"open", vowel:"i", tone:"low", label:"i・低平調", reading:"ì", render:() => "ီ"}),
+  rime({id:"open-i-high", cls:"open", vowel:"i", tone:"high", label:"i・高平調", reading:"í", render:() => "ီး"}),
+
+  rime({id:"open-u-falling", cls:"open", vowel:"u", tone:"falling", label:"u・下降調", reading:"û", render:() => "ု"}),
+  rime({id:"open-u-low", cls:"open", vowel:"u", tone:"low", label:"u・低平調", reading:"ù", render:() => "ူ"}),
+  rime({id:"open-u-high", cls:"open", vowel:"u", tone:"high", label:"u・高平調", reading:"ú", render:() => "ူး"}),
+
+  rime({id:"open-e-falling", cls:"open", vowel:"e", tone:"falling", label:"e・下降調", reading:"ê", render:() => "ေ့"}),
+  rime({id:"open-e-low", cls:"open", vowel:"e", tone:"low", label:"e・低平調", reading:"è", render:() => "ေ"}),
+  rime({id:"open-e-high", cls:"open", vowel:"e", tone:"high", label:"e・高平調", reading:"é", render:() => "ေး"}),
+
+  rime({id:"open-eps-falling", cls:"open", vowel:"ɛ", tone:"falling", label:"ɛ・下降調", reading:"ɛ̂", render:() => "ဲ့"}),
+  rime({id:"open-eps-low", cls:"open", vowel:"ɛ", tone:"low", label:"ɛ・低平調", reading:"ɛ̀", render:() => "ယ်"}),
+  rime({id:"open-eps-high", cls:"open", vowel:"ɛ", tone:"high", label:"ɛ・高平調", reading:"ɛ́", render:() => "ဲ"}),
+
+  rime({id:"open-aw-falling", cls:"open", vowel:"ɔ", tone:"falling", label:"ɔ・下降調", reading:"ɔ̂", render:(o,m) => "ေ" + aaFor(o.base,m) + "့"}),
+  rime({id:"open-aw-low", cls:"open", vowel:"ɔ", tone:"low", label:"ɔ・低平調", reading:"ɔ̀", render:(o,m) => "ေ" + aaFor(o.base,m) + "်"}),
+  rime({id:"open-aw-high", cls:"open", vowel:"ɔ", tone:"high", label:"ɔ・高平調", reading:"ɔ́", render:(o,m) => "ေ" + aaFor(o.base,m)}),
+
+  rime({id:"open-o-falling", cls:"open", vowel:"o", tone:"falling", label:"o・下降調", reading:"ô", render:() => "ို့"}),
+  rime({id:"open-o-low", cls:"open", vowel:"o", tone:"low", label:"o・低平調", reading:"ò", render:() => "ို"}),
+  rime({id:"open-o-high", cls:"open", vowel:"o", tone:"high", label:"o・高平調", reading:"ó", render:() => "ိုး"}),
+
+  // 末子音 N
+  rime({id:"nasal-in-falling", cls:"nasal", vowel:"iN", tone:"falling", label:"iN・下降調", reading:"îN", render:() => "င့်"}),
+  rime({id:"nasal-in-low", cls:"nasal", vowel:"iN", tone:"low", label:"iN・低平調", reading:"ìN", render:() => "င်"}),
+  rime({id:"nasal-in-high", cls:"nasal", vowel:"iN", tone:"high", label:"iN・高平調", reading:"íN", render:() => "င်း"}),
+
+  rime({id:"nasal-aun-falling", cls:"nasal", vowel:"auN", tone:"falling", label:"auN・下降調", reading:"âuN", render:(o,m) => "ေ" + aaFor(o.base,m) + "င့်"}),
+  rime({id:"nasal-aun-low", cls:"nasal", vowel:"auN", tone:"low", label:"auN・低平調", reading:"àuN", render:(o,m) => "ေ" + aaFor(o.base,m) + "င်"}),
+  rime({id:"nasal-aun-high", cls:"nasal", vowel:"auN", tone:"high", label:"auN・高平調", reading:"áuN", render:(o,m) => "ေ" + aaFor(o.base,m) + "င်း"}),
+
+  rime({id:"nasal-ain-falling", cls:"nasal", vowel:"aiN", tone:"falling", label:"aiN・下降調", reading:"âiN", render:() => "ိုင့်"}),
+  rime({id:"nasal-ain-low", cls:"nasal", vowel:"aiN", tone:"low", label:"aiN・低平調", reading:"àiN", render:() => "ိုင်"}),
+  rime({id:"nasal-ain-high", cls:"nasal", vowel:"aiN", tone:"high", label:"aiN・高平調", reading:"áiN", render:() => "ိုင်း"}),
+
+  rime({id:"nasal-an-n-falling", cls:"nasal", vowel:"aN", tone:"falling", variant:"န်系", label:"aN・下降調（န်系）", reading:"âN", render:() => "န့်"}),
+  rime({id:"nasal-an-n-low", cls:"nasal", vowel:"aN", tone:"low", variant:"န်系", label:"aN・低平調（န်系）", reading:"àN", render:() => "န်"}),
+  rime({id:"nasal-an-n-high", cls:"nasal", vowel:"aN", tone:"high", variant:"န်系", label:"aN・高平調（န်系）", reading:"áN", render:() => "န်း"}),
+
+  rime({id:"nasal-an-dot-falling", cls:"nasal", vowel:"aN", tone:"falling", variant:"ံ系", label:"aN・下降調（ံ系）", reading:"âN", render:() => "ံ့"}),
+  rime({id:"nasal-an-dot-low", cls:"nasal", vowel:"aN", tone:"low", variant:"ံ系", label:"aN・低平調（ံ系）", reading:"àN", render:() => "ံ"}),
+  rime({id:"nasal-an-dot-high", cls:"nasal", vowel:"aN", tone:"high", variant:"ံ系", label:"aN・高平調（ံ系）", reading:"áN", render:() => "ံး"}),
+
+  rime({id:"nasal-ein-n-falling", cls:"nasal", vowel:"eiN", tone:"falling", variant:"ိန်系", label:"eiN・下降調（ိန်系）", reading:"êiN", render:() => "ိန့်"}),
+  rime({id:"nasal-ein-n-low", cls:"nasal", vowel:"eiN", tone:"low", variant:"ိန်系", label:"eiN・低平調（ိန်系）", reading:"èiN", render:() => "ိန်"}),
+  rime({id:"nasal-ein-n-high", cls:"nasal", vowel:"eiN", tone:"high", variant:"ိန်系", label:"eiN・高平調（ိန်系）", reading:"éiN", render:() => "ိန်း"}),
+
+  rime({id:"nasal-ein-m-falling", cls:"nasal", vowel:"eiN", tone:"falling", variant:"ိမ်系", label:"eiN・下降調（ိမ်系）", reading:"êiN", render:() => "ိမ့်"}),
+  rime({id:"nasal-ein-m-low", cls:"nasal", vowel:"eiN", tone:"low", variant:"ိမ်系", label:"eiN・低平調（ိမ်系）", reading:"èiN", render:() => "ိမ်"}),
+  rime({id:"nasal-ein-m-high", cls:"nasal", vowel:"eiN", tone:"high", variant:"ိမ်系", label:"eiN・高平調（ိမ်系）", reading:"éiN", render:() => "ိမ်း"}),
+
+  rime({id:"nasal-oun-n-falling", cls:"nasal", vowel:"ouN", tone:"falling", variant:"ုန်系", label:"ouN・下降調（ုန်系）", reading:"ôuN", render:() => "ုန့်"}),
+  rime({id:"nasal-oun-n-low", cls:"nasal", vowel:"ouN", tone:"low", variant:"ုန်系", label:"ouN・低平調（ုန်系）", reading:"òuN", render:() => "ုန်"}),
+  rime({id:"nasal-oun-n-high", cls:"nasal", vowel:"ouN", tone:"high", variant:"ုန်系", label:"ouN・高平調（ုန်系）", reading:"óuN", render:() => "ုန်း"}),
+
+  rime({id:"nasal-oun-dot-falling", cls:"nasal", vowel:"ouN", tone:"falling", variant:"ုံ系", label:"ouN・下降調（ုံ系）", reading:"ôuN", render:() => "ုံ့"}),
+  rime({id:"nasal-oun-dot-low", cls:"nasal", vowel:"ouN", tone:"low", variant:"ုံ系", label:"ouN・低平調（ုံ系）", reading:"òuN", render:() => "ုံ"}),
+  rime({id:"nasal-oun-dot-high", cls:"nasal", vowel:"ouN", tone:"high", variant:"ုံ系", label:"ouN・高平調（ုံ系）", reading:"óuN", render:() => "ုံး"}),
+
+  rime({id:"nasal-un-n-falling", cls:"nasal", vowel:"uN", tone:"falling", variant:"ွန်系", label:"uN・下降調（ွန်系）", reading:"ûN", preMedial:"ွ", render:() => "န့်"}),
+  rime({id:"nasal-un-n-low", cls:"nasal", vowel:"uN", tone:"low", variant:"ွန်系", label:"uN・低平調（ွန်系）", reading:"ùN", preMedial:"ွ", render:() => "န်"}),
+  rime({id:"nasal-un-n-high", cls:"nasal", vowel:"uN", tone:"high", variant:"ွန်系", label:"uN・高平調（ွန်系）", reading:"úN", preMedial:"ွ", render:() => "န်း"}),
+
+  rime({id:"nasal-un-dot-falling", cls:"nasal", vowel:"uN", tone:"falling", variant:"ွံ系", label:"uN・下降調（ွံ系）", reading:"ûN", preMedial:"ွ", render:() => "ံ့"}),
+  rime({id:"nasal-un-dot-low", cls:"nasal", vowel:"uN", tone:"low", variant:"ွံ系", label:"uN・低平調（ွံ系）", reading:"ùN", preMedial:"ွ", render:() => "ံ"}),
+  rime({id:"nasal-un-dot-high", cls:"nasal", vowel:"uN", tone:"high", variant:"ွံ系", label:"uN・高平調（ွံ系）", reading:"úN", preMedial:"ွ", render:() => "ံး"}),
+
+  // 末子音 ʔ
+  rime({id:"checked-eps-k", cls:"checked", vowel:"ɛʔ", tone:"checked", label:"ɛʔ", reading:"ɛʔ", render:() => "က်"}),
+  rime({id:"checked-au-k", cls:"checked", vowel:"auʔ", tone:"checked", label:"auʔ", reading:"auʔ", render:(o,m) => "ေ" + aaFor(o.base,m) + "က်"}),
+  rime({id:"checked-ai-k", cls:"checked", vowel:"aiʔ", tone:"checked", label:"aiʔ", reading:"aiʔ", render:() => "ိုက်"}),
+  rime({id:"checked-i-s", cls:"checked", vowel:"iʔ", tone:"checked", label:"iʔ", reading:"iʔ", render:() => "စ်"}),
+
+  rime({id:"checked-a-t", cls:"checked", vowel:"aʔ", tone:"checked", variant:"တ်系", label:"aʔ（တ်系）", reading:"aʔ", render:() => "တ်"}),
+  rime({id:"checked-a-p", cls:"checked", vowel:"aʔ", tone:"checked", variant:"ပ်系", label:"aʔ（ပ်系）", reading:"aʔ", render:() => "ပ်"}),
+
+  rime({id:"checked-ei-t", cls:"checked", vowel:"eiʔ", tone:"checked", variant:"ိတ်系", label:"eiʔ（ိတ်系）", reading:"eiʔ", render:() => "ိတ်"}),
+  rime({id:"checked-ei-p", cls:"checked", vowel:"eiʔ", tone:"checked", variant:"ိပ်系", label:"eiʔ（ိပ်系）", reading:"eiʔ", render:() => "ိပ်"}),
+
+  rime({id:"checked-ou-t", cls:"checked", vowel:"ouʔ", tone:"checked", variant:"ုတ်系", label:"ouʔ（ုတ်系）", reading:"ouʔ", render:() => "ုတ်"}),
+  rime({id:"checked-ou-p", cls:"checked", vowel:"ouʔ", tone:"checked", variant:"ုပ်系", label:"ouʔ（ုပ်系）", reading:"ouʔ", render:() => "ုပ်"}),
+
+  rime({id:"checked-u-t", cls:"checked", vowel:"uʔ", tone:"checked", variant:"ွတ်系", label:"uʔ（ွတ်系）", reading:"uʔ", preMedial:"ွ", render:() => "တ်"}),
+  rime({id:"checked-u-p", cls:"checked", vowel:"uʔ", tone:"checked", variant:"ွပ်系", label:"uʔ（ွပ်系）", reading:"uʔ", preMedial:"ွ", render:() => "ပ်"})
+];
+
+const TONE_NAMES = {
+  falling: "下降調",
+  low: "低平調",
+  high: "高平調",
+  checked: "促音節"
+};
+
+const CLASS_NAMES = {
+  open: "開音節",
+  nasal: "末子音 N",
+  checked: "末子音 ʔ"
+};
+
+const el = {
+  card: document.querySelector("#card"),
+  syllable: document.querySelector("#syllable"),
+  answer: document.querySelector("#answer"),
+  reading: document.querySelector("#reading"),
+  rimeStandalone: document.querySelector("#rimeStandalone"),
+  breakdown: document.querySelector("#breakdown"),
+  reveal: document.querySelector("#reveal"),
+  next: document.querySelector("#next"),
+  copy: document.querySelector("#copy"),
+  status: document.querySelector("#status"),
+  rimeClass: document.querySelector("#rimeClass"),
+  tone: document.querySelector("#tone"),
+  useMedials: document.querySelector("#useMedials"),
+  includePali: document.querySelector("#includePali"),
+  showCodepoints: document.querySelector("#showCodepoints"),
+  avoidRepeat: document.querySelector("#avoidRepeat"),
+  basicOnsetTable: document.querySelector("#basicOnsetTable"),
+  medialOnsetTable: document.querySelector("#medialOnsetTable"),
+  openRimeTable: document.querySelector("#openRimeTable"),
+  nasalRimeTable: document.querySelector("#nasalRimeTable"),
+  checkedRimeTable: document.querySelector("#checkedRimeTable"),
+  onsetSelectionSummary: document.querySelector("#onsetSelectionSummary"),
+  rimeSelectionSummary: document.querySelector("#rimeSelectionSummary"),
+  selectAllOnsets: document.querySelector("#selectAllOnsets"),
+  clearOnsets: document.querySelector("#clearOnsets"),
+  selectAllRimes: document.querySelector("#selectAllRimes"),
+  clearRimes: document.querySelector("#clearRimes")
+};
+
+let current = null;
+let previousKey = "";
+let generatedCount = 0;
+let selectedOnsetIds = new Set(ONSETS.map(o => o.id));
+let selectedRimeIds = new Set(RIMES.map(r => r.id));
+
+const BASIC_ONSET_ROWS = [
+  {label:"軟口蓋音", bases:["က","ခ","ဂ","ဃ","င"]},
+  {label:"硬口蓋音", bases:["စ","ဆ","ဇ","ဈ","ည"]},
+  {label:"歯茎音1", bases:["ဋ","ဌ","ဍ","ဎ","ဏ"]},
+  {label:"歯茎音2", bases:["တ","ထ","ဒ","ဓ","န"]},
+  {label:"唇音", bases:["ပ","ဖ","ဗ","ဘ","မ"]},
+  {label:"接近音", bases:["ယ","ရ","လ","ဝ","သ"]},
+  {label:"摩擦音など", bases:[null,"ဟ","ဠ","အ",null]}
+];
+
+const MEDIAL_LABELS = new Map([
+  ["ျ", "ျ"],
+  ["ြ", "ြ"],
+  ["ွ", "ွ"],
+  ["ှ", "ှ"],
+  ["ျွ", "ျ + ွ"],
+  ["ြွ", "ြ + ွ"],
+  ["ျှ", "ျ + ှ"],
+  ["ြှ", "ြ + ှ"],
+  ["ွှ", "ွ + ှ"],
+  ["ြွှ", "ြ + ွ + ှ"]
+]);
+
+const TONE_ORDER = ["falling", "low", "high"];
+
+function onsetIsAvailable(onsetItem) {
+  const base = BASES.find(x => x.s === onsetItem.base);
+  const paliAllowed = el.includePali.checked || !base?.pali;
+  const medialAllowed = el.useMedials.checked || onsetItem.medial === "";
+  return Boolean(paliAllowed && medialAllowed);
+}
+
+function rimeMatchesSettings(rimeItem) {
+  const classAllowed =
+    el.rimeClass.value === "all" ||
+    rimeItem.cls === el.rimeClass.value;
+
+  const toneAllowed =
+    el.tone.value === "all" ||
+    rimeItem.tone === el.tone.value;
+
+  return classAllowed && toneAllowed;
+}
+
+function onsetChoiceHtml(onsetItem) {
+  if (!onsetItem) return "<td></td>";
+
+  const base = BASES.find(x => x.s === onsetItem.base);
+  const available = onsetIsAvailable(onsetItem);
+  const checked = selectedOnsetIds.has(onsetItem.id);
+  const paliClass = base?.pali ? "pali-cell" : "";
+
+  return `
+    <td class="${paliClass}">
+      <label class="table-choice">
+        <input type="checkbox"
+          data-onset-id="${onsetItem.id}"
+          ${checked ? "checked" : ""}
+          ${available ? "" : "disabled"}>
+        <span class="cell-body">
+          <span class="myanmar">${onsetItem.script}</span>
+          <span class="latin">${onsetItem.reading || "ʔ"}</span>
+        </span>
+      </label>
+    </td>
+  `;
+}
+
+function renderOnsetTables() {
+  el.basicOnsetTable.innerHTML = BASIC_ONSET_ROWS.map(row => {
+    const cells = row.bases.map(baseChar => {
+      const item = baseChar
+        ? ONSETS.find(o => o.base === baseChar && o.medial === "")
+        : null;
+      return onsetChoiceHtml(item);
+    }).join("");
+
+    return `<tr><th class="row-head">${row.label}</th>${cells}</tr>`;
+  }).join("");
+
+  const medialGroups = [...MEDIAL_LABELS.keys()].map(medial => ({
+    medial,
+    items: ONSETS.filter(o => o.medial === medial)
+  }));
+
+  el.medialOnsetTable.innerHTML = medialGroups.map(group => {
+    const cells = group.items.map(item => {
+      const available = onsetIsAvailable(item);
+      const checked = selectedOnsetIds.has(item.id);
+      return `
+        <label class="table-choice">
+          <input type="checkbox"
+            data-onset-id="${item.id}"
+            ${checked ? "checked" : ""}
+            ${available ? "" : "disabled"}>
+          <span class="cell-body">
+            <span class="myanmar">${item.script}</span>
+            <span class="latin">${item.reading}</span>
+          </span>
+        </label>
+      `;
+    }).join("");
+
+    return `
+      <tr>
+        <th class="row-head">${MEDIAL_LABELS.get(group.medial)}</th>
+        <td><div class="medial-cells">${cells}</div></td>
+      </tr>
+    `;
+  }).join("");
+
+  document.querySelectorAll("input[data-onset-id]").forEach(input => {
+    input.addEventListener("change", () => {
+      const id = input.dataset.onsetId;
+      if (input.checked) selectedOnsetIds.add(id);
+      else selectedOnsetIds.delete(id);
+      updateSelectionSummaries();
+      generate();
+    });
+  });
+
+  updateSelectionSummaries();
+}
+
+function groupRimesByVowelAndVariant(cls) {
+  const groups = new Map();
+
+  for (const item of RIMES.filter(r => r.cls === cls)) {
+    const key = `${item.vowel}|${item.variant || ""}`;
+    if (!groups.has(key)) {
+      groups.set(key, {
+        vowel: item.vowel,
+        variant: item.variant || "",
+        items: []
+      });
+    }
+    groups.get(key).items.push(item);
+  }
+
+  return [...groups.values()];
+}
+
+function rimeChoiceHtml(rimeItem) {
+  if (!rimeItem) return "<td></td>";
+
+  const available = rimeMatchesSettings(rimeItem);
+  const checked = selectedRimeIds.has(rimeItem.id);
+  const standalone = renderStandaloneRime(rimeItem);
+
+  return `
+    <td>
+      <label class="table-choice">
+        <input type="checkbox"
+          data-rime-id="${rimeItem.id}"
+          ${checked ? "checked" : ""}
+          ${available ? "" : "disabled"}>
+        <span class="cell-body">
+          <span class="myanmar">${standalone}</span>
+          <span class="latin">${rimeItem.reading}</span>
+        </span>
+      </label>
+    </td>
+  `;
+}
+
+function renderToneRimeTable(target, cls) {
+  const groups = groupRimesByVowelAndVariant(cls);
+
+  target.innerHTML = groups.map(group => {
+    const variant = group.variant ? ` <small>${group.variant}</small>` : "";
+    const cells = TONE_ORDER.map(tone => {
+      const item = group.items.find(r => r.tone === tone);
+      return rimeChoiceHtml(item);
+    }).join("");
+
+    return `
+      <tr>
+        <th class="row-head">${group.vowel}${variant}</th>
+        ${cells}
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderCheckedRimeTable() {
+  const groups = groupRimesByVowelAndVariant("checked");
+  const byVowel = new Map();
+
+  for (const group of groups) {
+    if (!byVowel.has(group.vowel)) byVowel.set(group.vowel, []);
+    byVowel.get(group.vowel).push(...group.items);
+  }
+
+  el.checkedRimeTable.innerHTML = [...byVowel.entries()].map(([vowel, items]) => {
+    const cells = items.map(item => {
+      const available = rimeMatchesSettings(item);
+      const checked = selectedRimeIds.has(item.id);
+      const standalone = renderStandaloneRime(item);
+      const variant = item.variant ? item.variant : item.reading;
+
+      return `
+        <label class="table-choice">
+          <input type="checkbox"
+            data-rime-id="${item.id}"
+            ${checked ? "checked" : ""}
+            ${available ? "" : "disabled"}>
+          <span class="cell-body">
+            <span class="myanmar">${standalone}</span>
+            <span class="latin">${variant}</span>
+          </span>
+        </label>
+      `;
+    }).join("");
+
+    return `
+      <tr>
+        <th class="row-head">${vowel}</th>
+        <td><div class="checked-cells">${cells}</div></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderRimeTables() {
+  renderToneRimeTable(el.openRimeTable, "open");
+  renderToneRimeTable(el.nasalRimeTable, "nasal");
+  renderCheckedRimeTable();
+
+  document.querySelectorAll("input[data-rime-id]").forEach(input => {
+    input.addEventListener("change", () => {
+      const id = input.dataset.rimeId;
+      if (input.checked) selectedRimeIds.add(id);
+      else selectedRimeIds.delete(id);
+      updateSelectionSummaries();
+      generate();
+    });
+  });
+
+  updateSelectionSummaries();
+}
+
+function updateSelectionSummaries() {
+  const availableOnsets = ONSETS.filter(onsetIsAvailable);
+  const selectedAvailableOnsets =
+    availableOnsets.filter(o => selectedOnsetIds.has(o.id)).length;
+
+  const availableRimes = RIMES.filter(rimeMatchesSettings);
+  const selectedAvailableRimes =
+    availableRimes.filter(r => selectedRimeIds.has(r.id)).length;
+
+  el.onsetSelectionSummary.textContent =
+    `現在利用可能な ${availableOnsets.length} 声母のうち ${selectedAvailableOnsets} 件を選択中`;
+
+  el.rimeSelectionSummary.textContent =
+    `現在の出題設定に合う ${availableRimes.length} 韻母のうち ${selectedAvailableRimes} 件を選択中`;
+}
+
+function syncRimeSettings(changedControl) {
+  const classValue = el.rimeClass.value;
+  const toneValue = el.tone.value;
+
+  if (changedControl === "class") {
+    if (classValue === "checked" &&
+        ["falling", "low", "high"].includes(toneValue)) {
+      el.tone.value = "checked";
+    }
+
+    if (["open", "nasal"].includes(classValue) &&
+        toneValue === "checked") {
+      el.tone.value = "all";
+    }
+  }
+
+  if (changedControl === "tone") {
+    if (toneValue === "checked") {
+      el.rimeClass.value = "checked";
+    }
+
+    if (["falling", "low", "high"].includes(toneValue) &&
+        el.rimeClass.value === "checked") {
+      el.rimeClass.value = "all";
+    }
+  }
+
+  const checkedOption = el.tone.querySelector('option[value="checked"]');
+  const ordinaryToneOptions = ["falling", "low", "high"].map(
+    value => el.tone.querySelector(`option[value="${value}"]`)
+  );
+
+  checkedOption.disabled = ["open", "nasal"].includes(el.rimeClass.value);
+  for (const option of ordinaryToneOptions) {
+    option.disabled = el.rimeClass.value === "checked";
+  }
+}
+
+function sample(items) {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
+function codepoints(text) {
+  return [...text]
+    .map(ch => "U+" + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0"))
+    .join(" ");
+}
+
+const RIME_CARRIER_ONSET = {
+  id: "carrier-a",
+  base: "အ",
+  medial: "",
+  script: "အ",
+  reading: ""
+};
+
+function renderStandaloneRime(rimeItem) {
+  const combinedMedials = combineMedials("", rimeItem.preMedial);
+  if (combinedMedials === null) return "—";
+
+  const suffix = rimeItem.render(RIME_CARRIER_ONSET, combinedMedials);
+  return ("အ" + combinedMedials + suffix).normalize("NFC");
+}
+
+function validPair(onsetItem, rimeItem) {
+  return combineMedials(onsetItem.medial, rimeItem.preMedial) !== null;
+}
+
+function getPools() {
+  const onsets = ONSETS.filter(
+    o => selectedOnsetIds.has(o.id) && onsetIsAvailable(o)
+  );
+
+  const rimes = RIMES.filter(
+    r => selectedRimeIds.has(r.id) && rimeMatchesSettings(r)
+  );
+
+  return {onsets, rimes};
+}
+
+function overrideReading(onsetItem, rimeItem) {
+  if (onsetItem.base === "ဝ" && onsetItem.medial === "") {
+    if (rimeItem.vowel === "aN") {
+      const map = {falling:"ûN", low:"ùN", high:"úN"};
+      return "w" + map[rimeItem.tone];
+    }
+    if (rimeItem.vowel === "aʔ") {
+      return "wuʔ";
+    }
+  }
+  return onsetItem.reading + rimeItem.reading;
+}
+
+function createCandidate(onsetItem, rimeItem) {
+  const combinedMedials = combineMedials(onsetItem.medial, rimeItem.preMedial);
+  if (combinedMedials === null) return null;
+
+  const suffix = rimeItem.render(onsetItem, combinedMedials);
+  const script = (onsetItem.base + combinedMedials + suffix).normalize("NFC");
+
+  if (script.includes("\u1039")) {
+    throw new Error("U+1039 VIRAMAが生成結果に含まれました。");
+  }
+
+  return {
+    key: onsetItem.id + "|" + rimeItem.id,
+    script,
+    reading: overrideReading(onsetItem, rimeItem),
+    onset: onsetItem,
+    rime: rimeItem,
+    combinedMedials
+  };
+}
+
+function generate() {
+  const {onsets, rimes} = getPools();
+
+  if (!onsets.length) {
+    showError("声母が選択されていないか、現在の設定で利用できる声母がありません。");
+    return;
+  }
+
+  if (!rimes.length) {
+    showError("韻母が選択されていないか、現在の種類・声調設定に合う韻母がありません。");
+    return;
+  }
+
+  const candidates = [];
+  for (const o of onsets) {
+    for (const r of rimes) {
+      if (validPair(o, r)) candidates.push([o, r]);
+    }
+  }
+
+  if (!candidates.length) {
+    showError("現在の設定では有効な組合せがありません。");
+    return;
+  }
+
+  let candidate = null;
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const [o, r] = sample(candidates);
+    candidate = createCandidate(o, r);
+    if (!candidate) continue;
+    if (!el.avoidRepeat.checked || candidates.length === 1 || candidate.key !== previousKey) break;
+  }
+
+  if (!candidate) {
+    showError("音節を生成できませんでした。");
+    return;
+  }
+
+  current = candidate;
+  previousKey = candidate.key;
+  generatedCount += 1;
+
+  el.syllable.textContent = candidate.script;
+  el.reading.textContent = candidate.reading;
+
+  const standaloneRime = renderStandaloneRime(candidate.rime);
+  el.rimeStandalone.innerHTML =
+    `韻単独（အを台字として表示）: ` +
+    `<span style="font-family:'Noto Sans Myanmar','Myanmar Text','Pyidaungsu',sans-serif;` +
+    `font-size:1.35rem;font-weight:700">${standaloneRime}</span>` +
+    ` ／ ${candidate.rime.reading}`;
+
+  el.answer.classList.remove("visible");
+  el.reveal.textContent = "答えを表示";
+
+  const originalOnset = candidate.onset.script || candidate.onset.base;
+  const rimeInfo = `${CLASS_NAMES[candidate.rime.cls]}／${candidate.rime.label}`;
+  const medialInfo = candidate.onset.medial
+    ? `頭子音部 ${originalOnset}（${candidate.onset.reading || "母音始まり"}）`
+    : `基本字母 ${candidate.onset.base}（${candidate.onset.reading || "母音始まり"}）`;
+
+  let detail = `${medialInfo}<br>${rimeInfo}`;
+  if (candidate.rime.preMedial) {
+    detail += `<br>韻側で ွ を使用`;
+  }
+  if (el.showCodepoints.checked) {
+    detail += `<br>${codepoints(candidate.script)}`;
+  }
+
+  el.breakdown.innerHTML = detail;
+  el.status.classList.remove("error");
+  el.status.textContent = `${candidates.length}通りの候補から生成・${generatedCount}問目`;
+}
+
+function toggleAnswer() {
+  if (!current) return;
+  const visible = el.answer.classList.toggle("visible");
+  el.reveal.textContent = visible ? "答えを隠す" : "答えを表示";
+}
+
+function showError(message) {
+  el.status.classList.add("error");
+  el.status.textContent = message;
+}
+
+async function copyCurrent() {
+  if (!current) return;
+  try {
+    await navigator.clipboard.writeText(current.script);
+    el.status.classList.remove("error");
+    el.status.textContent = `「${current.script}」をコピーしました。`;
+  } catch {
+    showError("クリップボードへコピーできませんでした。");
+  }
+}
+
+el.card.addEventListener("click", toggleAnswer);
+el.reveal.addEventListener("click", toggleAnswer);
+el.next.addEventListener("click", generate);
+el.copy.addEventListener("click", copyCurrent);
+
+el.rimeClass.addEventListener("change", () => {
+  syncRimeSettings("class");
+  renderRimeTables();
+  generate();
+});
+
+el.tone.addEventListener("change", () => {
+  syncRimeSettings("tone");
+  renderRimeTables();
+  generate();
+});
+
+for (const control of [el.showCodepoints, el.avoidRepeat]) {
+  control.addEventListener("change", generate);
+}
+
+for (const control of [el.useMedials, el.includePali]) {
+  control.addEventListener("change", () => {
+    renderOnsetTables();
+    generate();
+  });
+}
+
+el.selectAllOnsets.addEventListener("click", () => {
+  for (const item of ONSETS.filter(onsetIsAvailable)) {
+    selectedOnsetIds.add(item.id);
+  }
+  renderOnsetTables();
+  generate();
+});
+
+el.clearOnsets.addEventListener("click", () => {
+  selectedOnsetIds.clear();
+  renderOnsetTables();
+  showError("声母が選択されていません。");
+});
+
+el.selectAllRimes.addEventListener("click", () => {
+  for (const item of RIMES.filter(rimeMatchesSettings)) {
+    selectedRimeIds.add(item.id);
+  }
+  renderRimeTables();
+  generate();
+});
+
+el.clearRimes.addEventListener("click", () => {
+  selectedRimeIds.clear();
+  renderRimeTables();
+  showError("韻母が選択されていません。");
+});
+
+document.addEventListener("keydown", event => {
+  if (event.target instanceof HTMLSelectElement || event.target instanceof HTMLInputElement) return;
+
+  if (event.key === " " || event.key === "Enter" || event.key === "ArrowRight") {
+    event.preventDefault();
+    generate();
+  } else if (event.key.toLowerCase() === "r") {
+    toggleAnswer();
+  } else if (event.key.toLowerCase() === "c") {
+    copyCurrent();
+  }
+});
+
+syncRimeSettings("class");
+renderOnsetTables();
+renderRimeTables();
+generate();
+</script>
+</body>
+</html>
